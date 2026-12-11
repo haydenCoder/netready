@@ -40,7 +40,7 @@ npm run typecheck
 npm run build
 ```
 
-The 25 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, formula-safe CSV, dialog interactions, keyboard behavior and scoped offline caching. Strict TypeScript and the Vite production build pass together.
+The 26 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, formula-safe CSV, dialog interactions, keyboard behavior and scoped offline caching. One service-worker regression proves that a same-scope SVG document navigation cannot replace the cached HTML application shell. Strict TypeScript and the Vite production build pass together.
 
 Browser verification covered station creation, priority selection, caller choice, real clipboard-copy acknowledgement, return/edit actions, native JSON/CSV downloads, deletion and exact restoration of the active turn. The restored data retained the original network ID, station IDs, timestamps and edited note. No microphone request was made. Both the deployed Netready page and its synthetic record survived a cold HTTP-cache-cleared offline navigation with the worker controlling the page.
 
@@ -48,7 +48,7 @@ Screenshots under `docs/images/` are real captures of those synthetic software-t
 
 ## Format and attribution
 
-Vite uses a relative base for repository-subpath deployment. The scoped service worker installs the actual generated JS/CSS referenced by the built HTML, retains the application shell and uses network-first navigation with offline fallback. HTTP-cache-cleared offline tests use an ordinary reload: a hard reload may intentionally bypass the service worker.
+Vite uses a relative base for repository-subpath deployment. The scoped service worker installs the actual generated JS/CSS referenced by the built HTML, retains the application shell and uses network-first navigation with offline fallback. Only root/index navigations returning HTML can replace that shell; other document types under the scope cannot overwrite it. HTTP-cache-cleared offline tests use an ordinary reload: a hard reload may intentionally bypass the service worker.
 
 The roster model, storage schema and UI are specific to Netready. The small service-worker pattern and general React/TypeScript setup are shared with Offset, also authored under this repository owner's account. No transceiver SDK, online callsign service, analytics service or external font service is loaded.
 
