@@ -1453,6 +1453,9 @@ footer {
     font-size: 11px;
   }
 }
+.cue-label textarea { resize: none; }
+.row-actions .icon-button { min-width: 42px; min-height: 42px; }
+@media (max-width: 500px) { .row-actions .icon-button { min-width: 44px; min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

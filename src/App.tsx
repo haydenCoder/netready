@@ -886,6 +886,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Move ${person.callsign} up`}
+                             title={`Move ${person.callsign} up in the local order`}
                             disabled={index === 0 || network.status !== "open"}
                             onClick={() =>
                               withError(() =>
@@ -905,6 +906,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Move ${person.callsign} down`}
+                             title={`Move ${person.callsign} down in the local order`}
                             disabled={
                               index === orderedStations.length - 1 ||
                               network.status !== "open"
@@ -927,6 +929,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Remove ${person.callsign}`}
+                             title={`Remove ${person.callsign} from the roster; existing activity remains`}
                             disabled={network.status !== "open" || active}
                             onClick={() => {
                               setEditId(person.id);
@@ -1008,15 +1011,15 @@ export default function App() {
                 Cue text
                 <textarea
                   id="cue-text"
-                  aria-label="Cue card text"
+                  aria-label="Cue card text, read-only"
                   readOnly
                   rows={5}
                   value={cueFor(network, caller.id)}
                 />
               </label>
               <p className="small-note">
-                Review and read appropriately if authorized. Copying this text
-                does not speak, transmit or verify a callsign.
+                Read-only cue text to review and copy yourself. Copying does not speak,
+                transmit or verify a callsign.
               </p>
               <button className="button light" onClick={copyCue}>
                 Copy cue text
