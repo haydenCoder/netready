@@ -1456,6 +1456,26 @@ footer {
 .cue-label textarea { resize: none; }
 .row-actions .icon-button { min-width: 42px; min-height: 42px; }
 @media (max-width: 500px) { .row-actions .icon-button { min-width: 44px; min-height: 44px; } }
+.row-actions .icon-button[aria-label^="Move "] {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid #b19b80;
+  background: #e7dcc8;
+  color: #573c2a;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+.row-actions .icon-button[aria-label^="Move "]:hover:not(:disabled) {
+  background: #dcc8a4;
+}
+@media (max-width: 500px) {
+  .row-actions .icon-button[aria-label^="Move "] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
