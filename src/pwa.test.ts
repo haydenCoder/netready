@@ -14,6 +14,7 @@ function harness() {
   const deleted: string[] = [];
   const listeners = new Map<string, Function>();
   let online = true;
+  let nextResponse: Response | undefined;
   const html =
     '<script type="module" src="./assets/runtime-generated.js"></script><link rel="stylesheet" href="./assets/runtime-generated.css">';
   const cache = {
@@ -66,6 +67,11 @@ function harness() {
     },
     fetch: async () => {
       if (!online) throw new Error("Simulated offline network");
+      if (nextResponse) {
+        const result = nextResponse;
+        nextResponse = undefined;
+        return result;
+      }
       return new Response(html, {
         headers: { "Content-Type": "text/html;charset=utf-8" },
       });
@@ -78,6 +84,9 @@ function harness() {
     records,
     offline: () => {
       online = false;
+    },
+    respondNext: (response: Response) => {
+      nextResponse = response;
     },
     async fireFetch(url: string, mode = "cors") {
       const request = new Request(url);
@@ -117,7 +126,7 @@ describe("Netready service worker", () => {
     expect(waiting).toBeDefined();
     await waiting;
     await activate(app);
-    expect(app.deleted).toEqual(["netready-shell-old"]);
+    expect(app.deleted).toEqual(["netready-shell-old", "netready-shell-v1"]);
     const keys = [...app.records.keys()];
     expect(keys).toContain(
       "https://haydencoder.github.io/netready/assets/runtime-generated.js",
@@ -146,6 +155,24 @@ describe("Netready service worker", () => {
       "navigate",
     );
     expect(response?.status).toBe(200);
+    expect(await response?.text()).toContain("runtime-generated.js");
+  });
+
+  it("keeps a non-application navigation out of the offline shell", async () => {
+    const app = harness();
+    let waiting: Promise<unknown> | undefined;
+    app.listeners.get("install")?.({
+      waitUntil: (promise: Promise<unknown>) => { waiting = promise; },
+    });
+    await waiting;
+    await activate(app);
+    app.respondNext(new Response('<svg xmlns="http://www.w3.org/2000/svg"><rect /></svg>', {
+      headers: { "Content-Type": "image/svg+xml" },
+    }));
+    await app.fireFetch("https://haydencoder.github.io/netready/icon.svg", "navigate");
+    app.offline();
+    const response = await app.fireFetch("https://haydencoder.github.io/netready/", "navigate");
+    expect(response?.headers.get("content-type")).toContain("text/html");
     expect(await response?.text()).toContain("runtime-generated.js");
   });
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'netready-shell-v1';
+const CACHE_NAME = 'netready-shell-v2';
 const scope = new URL(self.registration.scope);
 const scopePath = scope.pathname;
 const assetsPath = new URL('assets/', scope).pathname;
@@ -50,7 +50,9 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const response = await fetch(event.request);
-        if (response.ok) {
+        const applicationEntrypoint = url.pathname === scopePath || url.pathname === `${scopePath}index.html`;
+        const isHtml = response.headers.get('content-type')?.toLowerCase().includes('text/html');
+        if (response.ok && applicationEntrypoint && isHtml) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put('./', response.clone());
         }
