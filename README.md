@@ -27,7 +27,7 @@ A suggested queue is guidance, not a replacement for the operator's judgment or 
 
 Records stay in this browser. Activity entries describe actions marked by the operator, not proof of reception, station identity or an on-air exchange. An open current call is also only a locally saved worksheet state, not live radio telemetry. No radio fixtures are inserted on first load. Browser test records are identified as synthetic entries, not actual contacts.
 
-Use one editing tab. JSON backups preserve the v1 application fields listed above; they are not signed audit records, arbitrary future-format importers or uploads to CQ. A bad identifier or broken current-call link makes import fail, rather than triggering an invented replacement ID or time. Unreadable local data is left intact until its explicit recovery acknowledgement, with the original text available for download.
+Use one editing tab. If another tab writes a newer roster, Netready compares the stored snapshots and blocks stale writes. The conflict view offers a JSON copy of this tab’s current worksheets or a reload of the newer saved data; unsubmitted form input is not part of that copy, and separately edited tabs are not automatically merged. JSON backups preserve the v1 application fields listed above; they are not signed audit records, arbitrary future-format importers or uploads to CQ. A bad identifier or broken current-call link makes import fail, rather than triggering an invented replacement ID or time. Compact browser storage and JSON exports are limited to 2,048,000 bytes; larger snapshots are rejected before writing rather than producing a bank Netready cannot reload. Unreadable local data is left intact until its explicit recovery acknowledgement, with the original text available for download.
 
 ## Development and verification
 
@@ -40,9 +40,11 @@ npm run typecheck
 npm run build
 ```
 
-The 26 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, formula-safe CSV, dialog interactions, keyboard behavior and scoped offline caching. One service-worker regression proves that a same-scope SVG document navigation cannot replace the cached HTML application shell. Strict TypeScript and the Vite production build pass together.
+The 29 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, readable byte limits, formula-safe CSV, stale-tab recovery, dialog interactions, keyboard behavior and scoped offline caching. One service-worker regression proves that a same-scope SVG document navigation cannot replace the cached HTML application shell. Strict TypeScript and the Vite production build pass together.
 
 Browser verification covered station creation, priority selection, caller choice, real clipboard-copy acknowledgement, return/edit actions, native JSON/CSV downloads, deletion and exact restoration of the active turn. The restored data retained the original network ID, station IDs, timestamps and edited note. No microphone request was made. Both the deployed Netready page and its synthetic record survived a cold HTTP-cache-cleared offline navigation with the worker controlling the page.
+
+Two active same-origin Chromium documents also exercised storage-event recovery. A newer saved roster was retained, and the native recovery JSON preserved the original network and station IDs. The recovery controls were measured at 44 pixels with visible borders on desktop and at 390 pixels wide; neither viewport had horizontal overflow.
 
 Screenshots under `docs/images/` are real captures of those synthetic software-test records, not stock images or reported contacts. A different browser profile is used for automated public-page testing, so these local test records are not uploaded as part of the static application.
 

@@ -457,11 +457,16 @@ export function storageText(networks: Network[]): string {
     throw new RangeError(
       `A browser can hold at most ${MAX_NETS} of these networks.`,
     );
-  return JSON.stringify({
+  const serialized = JSON.stringify({
     schema: "netready.sessions.v1",
     version: 1,
     nets: networks.map(readNetwork),
   });
+  if (new TextEncoder().encode(serialized).length > MAX_BACKUP_BYTES)
+    throw new RangeError(
+      "This browser backup exceeds 2,048,000 bytes. The change was not saved and nothing was truncated. Export selected networks separately before removing old worksheets.",
+    );
+  return serialized;
 }
 
 export function mergeNetworks(

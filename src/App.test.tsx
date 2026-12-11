@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -67,6 +67,70 @@ describe("Netready operator interface", () => {
     const nets = parseBackup(localStorage.getItem(STORE_KEY) || "");
     expect(nets[0].turns[0].outcome).toBe("returned");
     expect(nets[0].turns[0].endedAt).toBeTruthy();
+  });
+
+  it("prevents a stale worksheet tab from replacing a newer saved roster", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await stationAdded(user);
+    const latest = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    latest.nets[0].title = "Latest roster saved in the first tab";
+    localStorage.setItem(STORE_KEY, JSON.stringify(latest));
+
+    await user.click(screen.getByRole("button", { name: "Add check-in" }));
+    await user.type(screen.getByLabelText("Callsign or guest ID"), "N2BBB");
+    await user.click(screen.getByRole("button", { name: "Add to roster" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Another tab changed this roster",
+      }),
+    ).toBeInTheDocument();
+    const retained = parseBackup(localStorage.getItem(STORE_KEY) || "");
+    expect(retained[0].title).toBe("Latest roster saved in the first tab");
+    expect(
+      retained[0].participants.map((person) => person.callsign),
+    ).not.toContain("N2BBB");
+  });
+
+  it("shows recovery for a storage event and downloads the stale tab's valid JSON copy", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await stationAdded(user);
+    const older = localStorage.getItem(STORE_KEY) || "";
+    const newer = JSON.parse(older);
+    newer.nets[0].title = "Newer roster from the other tab";
+    const newerText = JSON.stringify(newer);
+    localStorage.setItem(STORE_KEY, newerText);
+    const downloads: Blob[] = [];
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      if (!(blob instanceof Blob)) throw new TypeError("Expected a Blob");
+      downloads.push(blob);
+      return "blob:netready-conflict";
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    fireEvent(
+      window,
+      new StorageEvent("storage", {
+        key: STORE_KEY,
+        oldValue: older,
+        newValue: newerText,
+        storageArea: localStorage,
+      }),
+    );
+    expect(
+      await screen.findByRole("heading", {
+        name: "Another tab changed this roster",
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Export this tab’s JSON copy" }),
+    );
+    expect(downloads).toHaveLength(1);
+    const copy = parseBackup(await downloads[0].text());
+    expect(copy[0].participants[0].callsign).toBe("N1ABC");
+    expect(localStorage.getItem(STORE_KEY)).toBe(newerText);
   });
 
   it("does not overwrite unreadable local storage before a deliberate recovery acknowledgement", async () => {

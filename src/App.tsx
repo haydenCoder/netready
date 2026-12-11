@@ -226,7 +226,9 @@ export default function App() {
   const [recoveryAcknowledged, setRecoveryAcknowledged] = useState(false);
   const [filePreview, setFilePreview] = useState<FilePreview | null>(null);
   const [fileError, setFileError] = useState("");
+  const [storageConflict, setStorageConflict] = useState(false);
   const fileSequence = useRef(0);
+  const lastStoredText = useRef(startup.raw);
   const formRef = useRef<HTMLFormElement>(null);
   const network = networks.find((item) => item.id === selectedId) || null;
   const queue = useMemo(
@@ -291,7 +293,14 @@ export default function App() {
     select: string | null = selectedId,
   ): boolean {
     try {
-      localStorage.setItem(STORE_KEY, storageText(next));
+      if (localStorage.getItem(STORE_KEY) !== lastStoredText.current) {
+        fileSequence.current += 1;
+        setStorageConflict(true);
+        return false;
+      }
+      const serialized = storageText(next);
+      localStorage.setItem(STORE_KEY, serialized);
+      lastStoredText.current = serialized;
       setNetworks(next);
       if (select && next.some((net) => net.id === select))
         setSelectedId(select);
@@ -436,6 +445,25 @@ export default function App() {
     });
   }
   useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage) return;
+      if (
+        event.key === STORE_KEY &&
+        event.newValue !== lastStoredText.current
+      ) {
+        fileSequence.current += 1;
+        setStorageConflict(true);
+      }
+      if (event.key === null && lastStoredText.current !== null) {
+        fileSequence.current += 1;
+        setStorageConflict(true);
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && mode) {
         event.preventDefault();
@@ -550,6 +578,70 @@ export default function App() {
       </label>
     </div>
   );
+
+  if (storageConflict) {
+    return (
+      <div className="app">
+        <header className="masthead">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <div>
+              <h1>Netready</h1>
+              <p>Net-control worksheet</p>
+            </div>
+          </div>
+          <div className="header-actions">
+            <span className="local-label">LOCAL · NO RADIO LINK</span>
+          </div>
+        </header>
+        <main className="recovery-workspace">
+          <section
+            className="roster-panel"
+            aria-label="Local storage conflict"
+            role="alert"
+          >
+            <div className="empty-state">
+              <p className="eyebrow">LOCAL STORAGE CONFLICT</p>
+              <h2>Another tab changed this roster</h2>
+              <p>
+                Netready stopped this tab from overwriting the newer saved
+                roster. Export this tab’s current worksheets as a JSON copy or
+                reload the newer saved data before editing again. Unsubmitted
+                form input is not included in the JSON copy; independently
+                edited tabs are not merged automatically.
+              </p>
+              <div className="conflict-actions">
+                <button
+                  className="button light"
+                  onClick={() =>
+                    withError(() =>
+                      download(
+                        `${filename("netready-conflict-copy")}-${now().replace(/[:.]/g, "-")}.json`,
+                        serializeBackup(networks),
+                        "application/json;charset=utf-8",
+                      ),
+                    )
+                  }
+                >
+                  Export this tab’s JSON copy
+                </button>
+                <button
+                  className="button primary"
+                  onClick={() => window.location.reload()}
+                >
+                  Reload saved roster
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="app">
@@ -886,7 +978,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Move ${person.callsign} up`}
-                             title={`Move ${person.callsign} up in the local order`}
+                            title={`Move ${person.callsign} up in the local order`}
                             disabled={index === 0 || network.status !== "open"}
                             onClick={() =>
                               withError(() =>
@@ -906,7 +998,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Move ${person.callsign} down`}
-                             title={`Move ${person.callsign} down in the local order`}
+                            title={`Move ${person.callsign} down in the local order`}
                             disabled={
                               index === orderedStations.length - 1 ||
                               network.status !== "open"
@@ -929,7 +1021,7 @@ export default function App() {
                           <button
                             className="icon-button"
                             aria-label={`Remove ${person.callsign}`}
-                             title={`Remove ${person.callsign} from the roster; existing activity remains`}
+                            title={`Remove ${person.callsign} from the roster; existing activity remains`}
                             disabled={network.status !== "open" || active}
                             onClick={() => {
                               setEditId(person.id);
@@ -1018,8 +1110,8 @@ export default function App() {
                 />
               </label>
               <p className="small-note">
-                Read-only cue text to review and copy yourself. Copying does not speak,
-                transmit or verify a callsign.
+                Read-only cue text to review and copy yourself. Copying does not
+                speak, transmit or verify a callsign.
               </p>
               <button className="button light" onClick={copyCue}>
                 Copy cue text

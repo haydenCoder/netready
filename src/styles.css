@@ -1453,9 +1453,19 @@ footer {
     font-size: 11px;
   }
 }
-.cue-label textarea { resize: none; }
-.row-actions .icon-button { min-width: 42px; min-height: 42px; }
-@media (max-width: 500px) { .row-actions .icon-button { min-width: 44px; min-height: 44px; } }
+.cue-label textarea {
+  resize: none;
+}
+.row-actions .icon-button {
+  min-width: 42px;
+  min-height: 42px;
+}
+@media (max-width: 500px) {
+  .row-actions .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 .row-actions .icon-button[aria-label^="Move "] {
   min-width: 42px;
   min-height: 42px;
@@ -1474,6 +1484,38 @@ footer {
   .row-actions .icon-button[aria-label^="Move "] {
     min-width: 44px;
     min-height: 44px;
+  }
+}
+.recovery-workspace {
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 24px;
+}
+.conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.conflict-actions .button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 15px;
+}
+.conflict-actions .button.light {
+  border: 1px solid #b19b80;
+  background: #f7f2e4;
+  color: #573c2a;
+}
+.conflict-actions .button.light:hover {
+  background: #ede1ca;
+}
+@media (max-width: 500px) {
+  .recovery-workspace {
+    margin: 1rem auto;
+    padding: 0 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_EVENTS,
   beginCall,
   checkIn,
   closeNet,
@@ -8,10 +9,12 @@ import {
   openNet,
 } from "./net";
 import {
+  MAX_BACKUP_BYTES,
   MAX_NETS,
   parseBackup,
   parseStoredNetworks,
   serializeBackup,
+  storageText,
 } from "./storage";
 const createdAt = "2026-12-11T00:00:00.000Z";
 function savedNet() {
@@ -113,5 +116,38 @@ describe("versioned local backups", () => {
     expect(restored.status).toBe("closed");
     expect(restored.openedAt).toBe(original.openedAt);
     expect(restored.closedAt).toBe("2026-12-11T00:05:00.000Z");
+  });
+  it("rejects compact browser storage that exceeds its own readable byte limit", () => {
+    const original = savedNet();
+    const networks = Array.from({ length: 3 }, (_, networkIndex) => {
+      const network = structuredClone(original);
+      network.id = `large-net-${networkIndex}`;
+      const template = network.events[0];
+      while (network.events.length < MAX_EVENTS) {
+        const index = network.events.length;
+        network.events.push({
+          id: `bulk-${index}`,
+          kind: "station-updated",
+          at: new Date(
+            Date.parse("2026-12-11T00:04:00.000Z") + index * 1000,
+          ).toISOString(),
+          detail: "x".repeat(400),
+          stationId: network.participants[0].id,
+        });
+      }
+      expect(template.kind).toBe("net-created");
+      expect(parseBackup(serializeBackup([network]))[0]).toEqual(network);
+      return network;
+    });
+    const current = JSON.stringify({
+      schema: "netready.sessions.v1",
+      version: 1,
+      nets: networks,
+    });
+    expect(new TextEncoder().encode(current).length).toBeGreaterThan(
+      MAX_BACKUP_BYTES,
+    );
+    expect(() => parseStoredNetworks(current)).toThrow(/large|size|byte/i);
+    expect(() => storageText(networks)).toThrow(/2,048,000|too large|limit/i);
   });
 });
