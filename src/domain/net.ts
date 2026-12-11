@@ -42,7 +42,9 @@ export interface Turn {
 
 export interface OperationEvent {
   id: string;
-  kind: 'net-created' | 'net-opened' | 'station-added' | 'called' | 'station-completed' | 'station-returned' | 'round-opened' | 'net-closed';
+  kind: 'net-created' | 'net-opened' | 'station-added' | 'called' | 'station-completed' | 'station-returned' | 'round-opened' | 'net-closed' | 'station-updated' | 'station-removed' | 'worksheet-updated';
+  stationId?: string;
+  turnId?: string;
   at: string;
   detail: string;
 }
@@ -101,7 +103,7 @@ function boundedText(value: string, maxBytes: number, label: string, allowBlank 
   return trimmed;
 }
 
-function operation(net: Network, change: Partial<Network>, event: Omit<OperationEvent, 'id'>): Network {
+export function operation(net: Network, change: Partial<Network>, event: Omit<OperationEvent, 'id'>): Network {
   if (net.events.length >= MAX_EVENTS) throw new RangeError(`This net has reached the ${MAX_EVENTS}-activity-entry limit. Keep a backup, then save or clear the history.`);
   return { ...net, ...change, events: [...net.events, { ...event, id: identifier(undefined, 'Activity') }] };
 }
@@ -122,6 +124,7 @@ export function createNet(settings: NetworkSettings): Network {
 export function openNet(net: Network, at: string): Network {
   if (net.status !== 'draft') throw new TypeError('Only a draft worksheet can be started.');
   const openedAt = utc(at);
+  if (openedAt < net.createdAt) throw new RangeError('A worksheet cannot open before it was created.');
   return operation(net, { status: 'open', openedAt }, { kind: 'net-opened', at: openedAt, detail: 'Opened this net worksheet.' });
 }
 
@@ -143,8 +146,10 @@ export function checkIn(net: Network, input: CheckInInput): Network {
     traffic: input.traffic, note, checkedInAt, sequence: lastSequence + 1,
     state: 'waiting', lastOutcome: null,
   };
-  return operation(net, { participants: [...net.participants, participant] }, { kind: 'station-added', at: checkedInAt, detail: `Added ${normalizedCallsign} to the roster.` });
+  return operation(net, { participants: [...net.participants, participant] }, { kind: 'station-added', at: checkedInAt, detail: `Added ${normalizedCallsign} to the roster.`, stationId: participant.id });
 }
+
+export { callsign as normalizeCallsign, boundedText };
 
 export function waitingStations(net: Network): Participant[] {
   return net.participants
@@ -177,7 +182,7 @@ export function beginCall(net: Network, stationId: string, at: string): Network 
   const turn: Turn = { id: turnId, stationId, round: net.round, calledAt, endedAt: null, outcome: null };
   const participants = net.participants.map(item => item.id === stationId ? { ...item, lastOutcome: null } : item);
   return operation(net, { currentCall, participants, turns: [...net.turns, turn] },
-    { kind: 'called', at: calledAt, detail: `Operator selected ${person.callsign} to call.` });
+    { kind: 'called', at: calledAt, detail: `Operator selected ${person.callsign} to call.`, stationId, turnId });
 }
 
 function endCurrentCall(net: Network, outcome: TurnOutcome, at: string): Network {
@@ -198,6 +203,8 @@ function endCurrentCall(net: Network, outcome: TurnOutcome, at: string): Network
   return operation(net, { currentCall: null, participants, turns }, {
     kind: outcome === 'completed' ? 'station-completed' : 'station-returned', at: endedAt,
     detail: `Operator marked ${person.callsign} ${outcome === 'completed' ? 'complete' : 'returned to the queue'}.`,
+    stationId: current.stationId,
+    turnId: current.turnId,
   });
 }
 
@@ -215,6 +222,8 @@ export function nextRound(net: Network, at: string): Network {
   if (net.round >= 999) throw new RangeError('This worksheet is at its round limit. Keep a backup before starting a new net.');
   const round = net.round + 1;
   const time = utc(at);
+  const previousEnd = net.turns.at(-1)?.endedAt;
+  if (net.openedAt && time < net.openedAt || previousEnd && time < previousEnd) throw new RangeError('A new round cannot be earlier than the last recorded turn.');
   return operation(net, { round, participants: net.participants.map(person => ({ ...person, state: 'waiting' })) },
     { kind: 'round-opened', at: time, detail: `Started local round ${round}.` });
 }
@@ -223,6 +232,8 @@ export function closeNet(net: Network, at: string): Network {
   requireOpen(net);
   if (net.currentCall) throw new TypeError('Finish or return the current caller before closing the worksheet.');
   const closedAt = utc(at);
+  if (net.openedAt && closedAt < net.openedAt) throw new RangeError('Closing cannot precede the worksheet opening.');
+  if (net.participants.some(person => person.checkedInAt > closedAt) || net.turns.some(turn => turn.endedAt && turn.endedAt > closedAt)) throw new RangeError('Closing cannot precede a recorded check-in or turn.');
   return operation(net, { status: 'closed', closedAt },
     { kind: 'net-closed', at: closedAt, detail: 'Closed this local worksheet.' });
 }
