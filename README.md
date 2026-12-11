@@ -13,6 +13,9 @@ Netready keeps a directed net's check-in roster, speaking order and operator-ent
 - Mark routine or priority traffic and see a suggested waiting order.
 - Explicitly select any waiting caller, complete the call or return them to the queue, and begin another round. One operator-selected call can be open at a time.
 - Review and copy a text cue derived from the worksheet. There is no speech or audio player.
+- Inspect chronological activity plus a call report grouped by round: completed, returned, in-progress and unresolved legacy turns remain distinct. Summary counts come from actual turns; no active call is counted as completed.
+- Export round-filtered call-report CSV with recorded selection/outcome timestamps and elapsed time between those worksheet marks. CSV is for reading, not exact restoration.
+  New turns retain the callsign captured at selection. Older v1 turns without it use a clearly labelled current roster entry, or remain Unresolved with their station ID instead of inventing a callsign. Removing a roster station does not erase these records.
 - Inspect operator activity and export formula-neutralized chronological CSV.
 - Export versioned JSON backups and restore new networks after an explicit preview. Exact duplicates are skipped; different content with an existing identifier is rejected rather than overwriting it.
 - Preserve network, station, turn and event identifiers, relationship links and exact UTC milliseconds during JSON restore.
@@ -40,9 +43,9 @@ npm run typecheck
 npm run build
 ```
 
-The 29 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, readable byte limits, formula-safe CSV, stale-tab recovery, dialog interactions, keyboard behavior and scoped offline caching. One service-worker regression proves that a same-scope SVG document navigation cannot replace the cached HTML application shell. Strict TypeScript and the Vite production build pass together.
+The 34 current unit/component tests cover the roster, call/return/round transitions, UTC and identifier validation, exact backup restoration, readable byte limits, formula-safe CSV, stale-tab recovery, dialog interactions, keyboard behavior and scoped offline caching. One service-worker regression proves that a same-scope SVG document navigation cannot replace the cached HTML application shell. Strict TypeScript and the Vite production build pass together.
 
-Browser verification covered station creation, priority selection, caller choice, real clipboard-copy acknowledgement, return/edit actions, native JSON/CSV downloads, deletion and exact restoration of the active turn. The restored data retained the original network ID, station IDs, timestamps and edited note. No microphone request was made. Both the deployed Netready page and its synthetic record survived a cold HTTP-cache-cleared offline navigation with the worker controlling the page.
+Browser verification covered station creation, priority selection, caller choice, real clipboard-copy acknowledgement, return/edit actions, native JSON/CSV downloads, deletion and exact restoration of the active turn. A newer call-report pass verified separate round-one and round-two CSV downloads with returned, completed and still-open turns correctly labelled; the unfinished record did not receive a completion timestamp. The mobile report switches to labeled record cards rather than squeezing its six desktop columns into the viewport. It had no page-level overflow, retained 44-pixel report controls and made no microphone request. Captures are `docs/images/005-call-report-in-progress.png` and `docs/images/006-call-report-mobile.png`. Browser verification then continued with The restored data retained the original network ID, station IDs, timestamps and edited note. No microphone request was made. Both the deployed Netready page and its synthetic record survived a cold HTTP-cache-cleared offline navigation with the worker controlling the page.
 
 Two active same-origin Chromium documents also exercised storage-event recovery. A newer saved roster was retained, and the native recovery JSON preserved the original network and station IDs. The recovery controls were measured at 44 pixels with visible borders on desktop and at 390 pixels wide; neither viewport had horizontal overflow.
 

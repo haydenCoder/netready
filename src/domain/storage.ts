@@ -231,9 +231,15 @@ function readNetwork(value: unknown, index: number): Network {
         throw new TypeError(
           `${path}.turns[${i}] predates the worksheet opening.`,
         );
+      const turnCallsign = item.callsign === undefined
+        ? undefined
+        : text(item.callsign, 18, `${path}.turns[${i}].callsign`);
+      if (turnCallsign && normalizeCallsign(turnCallsign) !== turnCallsign)
+        throw new TypeError(`${path}.turns[${i}] has a non-canonical callsign.`);
       return {
         id: uniqueId(item.id, `${path}.turns[${i}].id`),
         stationId: id(item.stationId, `${path}.turns[${i}].stationId`),
+        ...(turnCallsign ? { callsign: turnCallsign } : {}),
         round: integer(item.round, 1, round, `${path}.turns[${i}].round`),
         calledAt,
         endedAt,

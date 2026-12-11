@@ -29,6 +29,8 @@ import {
   updateWorksheet,
 } from "./domain/roster";
 import { activityCsv } from "./domain/files";
+import { callReportCsv } from "./domain/report";
+import { CallReport } from "./components/CallReport";
 import {
   MAX_BACKUP_BYTES,
   mergeNetworks,
@@ -392,6 +394,21 @@ export default function App() {
       setNotice({ text: message(error), isError: true });
     }
   }
+  function exportCallReport(round: number | null) {
+    try {
+      if (!network) throw new TypeError("Select a net before exporting its call report.");
+      const scope = round === null ? "all-rounds" : `round-${round}`;
+      download(
+        `${filename(network.title)}-${scope}-calls.csv`,
+        callReportCsv(network, round ?? undefined),
+        "text/csv;charset=utf-8",
+      );
+      setNotice({ text: `Call report download started for ${round === null ? "all rounds" : `round ${round}`}. It contains operator-entered worksheet records, not verified radio contacts.`, isError: false });
+    } catch (error) {
+      setNotice({ text: `Could not export the call report. ${message(error)}`, isError: true });
+    }
+  }
+
   async function chooseBackup(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1197,6 +1214,15 @@ export default function App() {
                 Showing the 30 most recently appended entries. The backup
                 includes the full history.
               </p>
+            )}
+          </details>
+          <details open className="call-report-details">
+            <summary>
+              Call history &amp; rounds
+              <span>{network ? `${network.turns.length} ${network.turns.length === 1 ? "call" : "calls"}` : "No net selected"}</span>
+            </summary>
+            {network ? <CallReport key={network.id} network={network} onExport={exportCallReport} /> : (
+              <p className="history-empty">Select a net to inspect operator-entered call records by round. No radio history is inferred.</p>
             )}
           </details>
         </section>

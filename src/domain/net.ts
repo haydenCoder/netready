@@ -34,6 +34,8 @@ export interface Participant {
 export interface Turn {
   id: string;
   stationId: string;
+  /** Present for newly selected calls; older v1 turns can use their current roster entry. */
+  callsign?: string;
   round: number;
   calledAt: string;
   endedAt: string | null;
@@ -310,6 +312,7 @@ export function beginCall(
   const turn: Turn = {
     id: turnId,
     stationId,
+    callsign: person.callsign,
     round: net.round,
     calledAt,
     endedAt: null,

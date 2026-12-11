@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -39,7 +39,7 @@ describe("Netready operator interface", () => {
     );
     expect(screen.getByText(/Completed · round 1/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Begin next round" }));
-    expect(screen.getByText("Round 2")).toBeTruthy();
+    expect(screen.getByText("Round 2", { selector: ".numbers strong" })).toBeTruthy();
     const nets = parseBackup(localStorage.getItem(STORE_KEY) || "");
     expect(nets[0].round).toBe(2);
     expect(nets[0].turns).toHaveLength(1);
@@ -63,7 +63,7 @@ describe("Netready operator interface", () => {
       ),
     );
     await user.click(screen.getByRole("button", { name: "Return to queue" }));
-    expect(screen.getByText("Returned to queue")).toBeTruthy();
+    expect(screen.getByText("Returned to queue", { selector: ".person-state" })).toBeTruthy();
     const nets = parseBackup(localStorage.getItem(STORE_KEY) || "");
     expect(nets[0].turns[0].outcome).toBe("returned");
     expect(nets[0].turns[0].endedAt).toBeTruthy();
@@ -144,6 +144,58 @@ describe("Netready operator interface", () => {
     await user.click(screen.getByRole("button", { name: "Allow replacement" }));
     expect(screen.getByRole("button", { name: "New net" })).toBeEnabled();
     expect(localStorage.getItem(STORE_KEY)).toBe("not valid json");
+  });
+
+  it("keeps open and finished call reports separate by round and exports real CSV payloads", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await stationAdded(user);
+    await user.click(screen.getByRole("button", { name: "Call N1ABC" }));
+    await user.click(screen.getByRole("button", { name: "Return to queue" }));
+    await user.click(screen.getByRole("button", { name: "Add check-in" }));
+    await user.type(screen.getByLabelText("Callsign or guest ID"), "N2BBB");
+    await user.click(screen.getByRole("button", { name: "Add to roster" }));
+    await user.click(screen.getByRole("button", { name: "Call N2BBB" }));
+    await user.click(screen.getByRole("button", { name: "Mark call complete" }));
+    await user.click(screen.getByRole("button", { name: "Begin next round" }));
+    await user.click(screen.getByRole("button", { name: "Start the next round" }));
+    await user.click(screen.getByRole("button", { name: "Call N1ABC" }));
+
+    const table = screen.getByRole("table", { name: /Operator-entered call selections/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    expect(within(table).getByText("Returned to queue")).toBeInTheDocument();
+    expect(within(table).getByText("Marked complete")).toBeInTheDocument();
+    expect(within(table).queryByText("In progress")).toBeNull();
+    const saved = parseBackup(localStorage.getItem(STORE_KEY) || "");
+    expect(saved[0].turns[2].callsign).toBe("N1ABC");
+
+    const downloads: Blob[] = [];
+    vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+      if (!(blob instanceof Blob)) throw new TypeError("Expected a CSV Blob");
+      downloads.push(blob);
+      return "blob:call-report-test";
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    await user.click(screen.getByRole("button", { name: "Export this report" }));
+    expect(downloads).toHaveLength(1);
+    const firstRound = await downloads[0].text();
+    expect(firstRound).toContain("N1ABC");
+    expect(firstRound).toContain("N2BBB");
+    expect(firstRound).not.toContain(saved[0].turns[2].id);
+    expect(downloads[0].type).toBe("text/csv;charset=utf-8");
+
+    await user.selectOptions(screen.getByLabelText("Call history round"), "2");
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByText("In progress")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Export this report" }));
+    expect(downloads).toHaveLength(2);
+    const secondRound = await downloads[1].text();
+    expect(secondRound).toContain("N1ABC");
+    expect(secondRound).toContain("in-progress");
+    expect(secondRound).not.toContain("N2BBB");
+    const csvBytes = new Uint8Array(await downloads[1].arrayBuffer());
+    expect(Array.from(csvBytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(new TextDecoder().decode(csvBytes)).toContain('"recorded_duration_seconds"');
   });
 
   it("opens the check-in form with n and saves a new net with Ctrl+Enter", async () => {
