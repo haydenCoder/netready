@@ -1,0 +1,2 @@
+﻿"round","turn_id","station_id","callsign","callsign_source","outcome","selected_at_utc","outcome_at_utc","recorded_duration_seconds"
+"1","d20cfc53-51fc-4e6c-b8fe-3c33071b898c","c3c5f2fd-610a-41aa-a388-c7c2c6c02e9c","N1ABC","turn snapshot","completed","2026-12-13T00:09:00.548Z","2026-12-13T00:09:00.559Z","0.011"

@@ -1,0 +1,515 @@
+{
+  "scope": "Presentation-only repair to the desktop history grid and mobile report caption. No calculation or report-model change was made.",
+  "fixture": {
+    "networkName": "Desktop report layout verification",
+    "callsign": "N1ABC",
+    "selectedRound": 1,
+    "outcome": "completed",
+    "syntheticOperatorEnteredData": true
+  },
+  "desktopBefore": {
+    "containerClientWidth": 666,
+    "containerScrollWidth": 760,
+    "lastCell": {
+      "text": "0.01s between worksheet marks",
+      "left": 830.375,
+      "right": 1029,
+      "width": 198.625,
+      "clientWidth": 199,
+      "scrollWidth": 199,
+      "fullyVisible": false
+    }
+  },
+  "captionBefore": {
+    "text": "Operator-entered call selections for Desktop report layout verification",
+    "captionWidth": 84.96875,
+    "frameWidth": 336,
+    "captionHeight": 201.265625,
+    "lineCount": 9,
+    "display": "table-caption",
+    "boxSizing": "border-box",
+    "overflowWrap": "normal",
+    "wordBreak": "normal",
+    "fontSize": 13,
+    "padding": "10px",
+    "documentWidth": 390
+  },
+  "captionAfter": {
+    "text": "Operator-entered call selections for Desktop report layout verification",
+    "captionWidth": 336,
+    "frameWidth": 336,
+    "captionHeight": 60.28125,
+    "lineCount": 2,
+    "display": "block",
+    "boxSizing": "border-box",
+    "overflowWrap": "normal",
+    "wordBreak": "normal",
+    "fontSize": 13,
+    "padding": "10px",
+    "documentWidth": 390
+  },
+  "actualCSV": {
+    "file": "desktop-report-layout-verification-round-1-calls.csv",
+    "bytes": 318,
+    "rowsParsed": 1,
+    "row": {
+      "round": "1",
+      "turn_id": "d20cfc53-51fc-4e6c-b8fe-3c33071b898c",
+      "station_id": "c3c5f2fd-610a-41aa-a388-c7c2c6c02e9c",
+      "callsign": "N1ABC",
+      "callsign_source": "turn snapshot",
+      "outcome": "completed",
+      "selected_at_utc": "2026-12-13T00:09:00.548Z",
+      "outcome_at_utc": "2026-12-13T00:09:00.559Z",
+      "recorded_duration_seconds": "0.011"
+    }
+  },
+  "viewportResults": [
+    {
+      "gridColumn": "2",
+      "gridRow": "2",
+      "documentWidth": 1160,
+      "frame": {
+        "clientWidth": 616,
+        "scrollWidth": 760,
+        "left": 238,
+        "right": 856
+      },
+      "history": {
+        "left": 218,
+        "right": 876,
+        "top": 807.390625,
+        "bottom": 1490.234375
+      },
+      "caller": {
+        "left": 890,
+        "right": 1140,
+        "top": 281.203125,
+        "bottom": 1490.234375
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 239,
+          "right": 295.984375,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 295.984375,
+          "right": 390.390625,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 390.390625,
+          "right": 523.484375,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 523.484375,
+          "right": 659.3125,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 659.3125,
+          "right": 795.140625,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 795.140625,
+          "right": 999,
+          "fullyVisible": false
+        }
+      ],
+      "viewport": 1160
+    },
+    {
+      "gridColumn": "2 / -1",
+      "gridRow": "auto",
+      "documentWidth": 1161,
+      "frame": {
+        "clientWidth": 843,
+        "scrollWidth": 843,
+        "left": 268,
+        "right": 1113
+      },
+      "history": {
+        "left": 248,
+        "right": 1133,
+        "top": 839.421875,
+        "bottom": 1522.265625
+      },
+      "caller": {
+        "left": 857,
+        "right": 1133,
+        "top": 283.234375,
+        "bottom": 819.421875
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 269,
+          "right": 332.21875,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 332.21875,
+          "right": 436.921875,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 436.921875,
+          "right": 584.5625,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 584.5625,
+          "right": 735.234375,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 735.234375,
+          "right": 885.90625,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 885.90625,
+          "right": 1112,
+          "fullyVisible": true
+        }
+      ],
+      "viewport": 1161
+    },
+    {
+      "gridColumn": "2 / -1",
+      "gridRow": "auto",
+      "documentWidth": 1280,
+      "frame": {
+        "clientWidth": 962,
+        "scrollWidth": 962,
+        "left": 268,
+        "right": 1232
+      },
+      "history": {
+        "left": 248,
+        "right": 1252,
+        "top": 843.53125,
+        "bottom": 1526.375
+      },
+      "caller": {
+        "left": 976,
+        "right": 1252,
+        "top": 287.34375,
+        "bottom": 823.53125
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 269,
+          "right": 341.140625,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 341.140625,
+          "right": 460.640625,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 460.640625,
+          "right": 629.109375,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 629.109375,
+          "right": 801.046875,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 801.046875,
+          "right": 972.984375,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 972.984375,
+          "right": 1231,
+          "fullyVisible": true
+        }
+      ],
+      "viewport": 1280
+    },
+    {
+      "gridColumn": "2",
+      "gridRow": "3",
+      "documentWidth": 1010,
+      "frame": {
+        "clientWidth": 724,
+        "scrollWidth": 760,
+        "left": 244,
+        "right": 970
+      },
+      "history": {
+        "left": 224,
+        "right": 990,
+        "top": 1085.4375,
+        "bottom": 1768.28125
+      },
+      "caller": {
+        "left": 224,
+        "right": 990,
+        "top": 814.65625,
+        "bottom": 1071.4375
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 245,
+          "right": 301.984375,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 301.984375,
+          "right": 396.390625,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 396.390625,
+          "right": 529.484375,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 529.484375,
+          "right": 665.3125,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 665.3125,
+          "right": 801.140625,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 801.140625,
+          "right": 1005,
+          "fullyVisible": false
+        }
+      ],
+      "viewport": 1010
+    },
+    {
+      "gridColumn": "2",
+      "gridRow": "3",
+      "documentWidth": 780,
+      "frame": {
+        "clientWidth": 704,
+        "scrollWidth": 760,
+        "left": 37,
+        "right": 743
+      },
+      "history": {
+        "left": 17,
+        "right": 763,
+        "top": 1393.125,
+        "bottom": 2173.9375
+      },
+      "caller": {
+        "left": 17,
+        "right": 763,
+        "top": 1088.34375,
+        "bottom": 1375.125
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 38,
+          "right": 94.984375,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 94.984375,
+          "right": 189.390625,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 189.390625,
+          "right": 322.484375,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 322.484375,
+          "right": 458.3125,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 458.3125,
+          "right": 594.140625,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 594.140625,
+          "right": 798,
+          "fullyVisible": false
+        }
+      ],
+      "viewport": 780
+    },
+    {
+      "gridColumn": "2",
+      "gridRow": "3",
+      "documentWidth": 620,
+      "frame": {
+        "clientWidth": 546,
+        "scrollWidth": 546,
+        "left": 37,
+        "right": 583
+      },
+      "history": {
+        "left": 17,
+        "right": 603,
+        "top": 1393.125,
+        "bottom": 2529.4375
+      },
+      "caller": {
+        "left": 17,
+        "right": 603,
+        "top": 1088.34375,
+        "bottom": 1375.125
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 50,
+          "right": 304.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 50,
+          "right": 570,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 50,
+          "right": 304.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 315.5,
+          "right": 570,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 50,
+          "right": 304.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 50,
+          "right": 570,
+          "fullyVisible": true
+        }
+      ],
+      "viewport": 620
+    },
+    {
+      "gridColumn": "2",
+      "gridRow": "3",
+      "documentWidth": 390,
+      "frame": {
+        "clientWidth": 336,
+        "scrollWidth": 336,
+        "left": 27,
+        "right": 363
+      },
+      "history": {
+        "left": 12,
+        "right": 378,
+        "top": 1773.921875,
+        "bottom": 2980.46875
+      },
+      "caller": {
+        "left": 12,
+        "right": 378,
+        "top": 1464.609375,
+        "bottom": 1755.921875
+      },
+      "overlaps": false,
+      "cells": [
+        {
+          "text": "1",
+          "left": 40,
+          "right": 189.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "N1ABC\nturn snapshot",
+          "left": 40,
+          "right": 350,
+          "fullyVisible": true
+        },
+        {
+          "text": "Marked complete",
+          "left": 40,
+          "right": 189.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.548 UTC",
+          "left": 200.5,
+          "right": 350,
+          "fullyVisible": true
+        },
+        {
+          "text": "2026-12-13\n00:09:00.559 UTC",
+          "left": 40,
+          "right": 189.5,
+          "fullyVisible": true
+        },
+        {
+          "text": "0.011s between worksheet marks",
+          "left": 40,
+          "right": 350,
+          "fullyVisible": true
+        }
+      ],
+      "viewport": 390
+    }
+  ],
+  "limitations": [
+    "Synthetic operator-entered worksheet fixture, not an on-air reception or verified radio contact.",
+    "The duration is between worksheet marks, not radio airtime, application-performance benchmarking or development time.",
+    "Viewport assertions cover the listed Chromium dimensions; they are not a universal accessibility audit."
+  ]
+}

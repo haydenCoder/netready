@@ -703,6 +703,13 @@ button:hover {
   grid-row: 2;
   overflow: hidden;
 }
+/* Use the available width beneath the call card on wide desktops. */
+@media (min-width: 1161px) {
+  .history-panel {
+    grid-column: 2 / -1;
+    grid-row: auto;
+  }
+}
 .history-panel summary {
   display: flex;
   justify-content: space-between;
@@ -1551,6 +1558,7 @@ footer {
 @media (max-width: 620px) {
   .call-report-scroll { max-height: none; overflow: visible; border: 0; }
   .call-report-table { display: block; min-width: 0; font-size: 13px; }
+  .call-report-table caption { display: block; width: 100%; box-sizing: border-box; }
   .call-report-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .call-report-table tbody { display: grid; gap: 12px; }
   .call-report-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 12px; border: 1px solid #b8aa94; border-radius: 4px; background: #f4eddd; }
